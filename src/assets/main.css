@@ -1,22 +1,18 @@
 /* ===== Globálne štýly GarageLog ===== */
 :root {
-  --c-bg: #f3f4f6;
+  --c-bg: #f1f5f9;
   --c-surface: #ffffff;
-  --c-text: #1f2937;
-  --c-muted: #6b7280;
-  --c-border: #e5e7eb;
-  --c-primary: #e85d04;
-  --c-primary-dark: #c44d00;
-  --c-dark: #1e293b;
+  --c-text: #0f172a;
+  --c-muted: #64748b;
+  --c-border: #e2e8f0;
+  --c-primary: #2563eb;
+  --c-primary-dark: #1d4ed8;
+  --c-dark: #0f172a;
   --c-danger: #dc2626;
   --c-success: #16a34a;
   --c-warning: #d97706;
   --radius: 10px;
   --shadow: 0 1px 3px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.04);
-}
-
-* {
-  box-sizing: border-box;
 }
 
 body {

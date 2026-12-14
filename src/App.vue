@@ -10,7 +10,7 @@ import AppNavbar from './components/AppNavbar.vue'
   </main>
 
   <footer class="footer">
-    GarageLog © {{ new Date().getFullYear() }} · Frontendové technológie
+    GarageLog © {{ new Date().getFullYear() }} · projekt na Frontendové technológie
   </footer>
 </template>
 
