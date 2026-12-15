@@ -1,8 +1,9 @@
 <script setup>
 import { reactive, ref } from 'vue'
 import { RECORD_TYPES } from '../utils/constants'
+import PhotoUpload from './PhotoUpload.vue'
 
-// Formulár pre nový servisný záznam (zobrazuje sa v BaseModal)
+// Formulár 
 const props = defineProps({
   vehicleId: {
     type: String,
@@ -22,7 +23,8 @@ const form = reactive({
   type: RECORD_TYPES[0].value,
   description: '',
   cost: 0,
-  garage: ''
+  garage: '',
+  photos: []
 })
 
 const errors = ref({})
@@ -87,6 +89,11 @@ function onSubmit() {
         <label for="record-description">Popis práce *</label>
         <textarea id="record-description" v-model="form.description" rows="3" />
         <span v-if="errors.description" class="form-error">{{ errors.description }}</span>
+      </div>
+
+      <div class="form-field form-field--full">
+        <span class="form-label">Fotodokumentácia (max. 4)</span>
+        <PhotoUpload v-model="form.photos" :max="4" />
       </div>
     </div>
 

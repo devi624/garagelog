@@ -1,9 +1,10 @@
 <script setup>
 import { reactive, ref } from 'vue'
 import { FUEL_TYPES } from '../utils/constants'
+import PhotoUpload from './PhotoUpload.vue'
 
 // Formulár pre pridanie aj úpravu vozidla.
-// Komponent dáta nikam neukladá – iba ich pošle rodičovi cez emit('submit').
+
 const props = defineProps({
   initial: {
     type: Object,
@@ -17,7 +18,7 @@ const props = defineProps({
 
 const emit = defineEmits(['submit', 'cancel'])
 
-// lokálna kópia dát z props (props sa nesmú meniť priamo)
+
 const form = reactive({
   brand: props.initial.brand ?? '',
   model: props.initial.model ?? '',
@@ -26,7 +27,9 @@ const form = reactive({
   vin: props.initial.vin ?? '',
   fuel: props.initial.fuel ?? FUEL_TYPES[0],
   mileage: props.initial.mileage ?? 0,
-  stkDate: props.initial.stkDate ?? ''
+  stkDate: props.initial.stkDate ?? '',
+  
+  photos: props.initial.photo ? [props.initial.photo] : []
 })
 
 const errors = ref({})
@@ -46,8 +49,10 @@ function validate() {
 
 function onSubmit() {
   if (!validate()) return
+  const { photos, ...data } = form
   emit('submit', {
-    ...form,
+    ...data,
+    photo: photos[0] ?? '',
     plate: form.plate.toUpperCase().replace(/\s/g, ''),
     year: Number(form.year),
     mileage: Number(form.mileage)
@@ -103,6 +108,11 @@ function onSubmit() {
       <div class="form-field">
         <label for="stkDate">Platnosť STK do</label>
         <input id="stkDate" v-model="form.stkDate" type="date" />
+      </div>
+
+      <div class="form-field form-field--full">
+        <span class="form-label">Fotka vozidla</span>
+        <PhotoUpload v-model="form.photos" :max="1" />
       </div>
     </div>
 

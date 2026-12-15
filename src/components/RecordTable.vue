@@ -1,5 +1,8 @@
 <script setup>
+import { ref } from 'vue'
 import TypeBadge from './TypeBadge.vue'
+import BaseModal from './BaseModal.vue'
+import PhotoGallery from './PhotoGallery.vue'
 import { useGarageStore } from '../stores/garage'
 import { formatDate, formatKm, formatPrice } from '../utils/format'
 
@@ -23,6 +26,9 @@ const emit = defineEmits(['delete'])
 
 const store = useGarageStore()
 
+// fotky záznamu
+const openedPhotos = ref(null)
+
 function vehicleName(vehicleId) {
   const vehicle = store.getVehicleById(vehicleId)
   return vehicle ? `${vehicle.brand} ${vehicle.model}` : '—'
@@ -40,6 +46,7 @@ function vehicleName(vehicleId) {
           <th>Popis</th>
           <th>Tachometer</th>
           <th>Servis</th>
+          <th>Foto</th>
           <th class="text-right">Cena</th>
           <th v-if="deletable" />
         </tr>
@@ -56,6 +63,18 @@ function vehicleName(vehicleId) {
           <td>{{ record.description }}</td>
           <td>{{ formatKm(record.mileage) }}</td>
           <td>{{ record.garage || '—' }}</td>
+          <td>
+            <button
+              v-if="record.photos?.length"
+              class="btn btn-secondary btn-sm"
+              type="button"
+              title="Zobraziť fotky"
+              @click="openedPhotos = record.photos"
+            >
+              📷 {{ record.photos.length }}
+            </button>
+            <span v-else class="muted">—</span>
+          </td>
           <td class="text-right">{{ formatPrice(record.cost) }}</td>
           <td v-if="deletable">
             <button
@@ -70,6 +89,10 @@ function vehicleName(vehicleId) {
         </tr>
       </tbody>
     </table>
+
+    <BaseModal v-if="openedPhotos" title="Fotodokumentácia" @close="openedPhotos = null">
+      <PhotoGallery :photos="openedPhotos" />
+    </BaseModal>
   </div>
 </template>
 

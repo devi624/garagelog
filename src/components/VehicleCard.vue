@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import { formatKm, formatDate, daysUntil } from '../utils/format'
 
-// Karta jedného vozidla – dáta prichádzajú cez props
+// Karta jedného vozidla 
 const props = defineProps({
   vehicle: {
     type: Object,
@@ -26,8 +26,16 @@ const stkClass = computed(() => {
 
 <template>
   <RouterLink :to="`/vozidla/${vehicle.id}`" class="card vehicle-card">
+    <img
+      v-if="vehicle.photo"
+      :src="vehicle.photo"
+      :alt="`${vehicle.brand} ${vehicle.model}`"
+      class="vehicle-card__photo"
+    />
+
     <div class="vehicle-card__top">
-      <span class="vehicle-card__icon">🚗</span>
+      <span v-if="!vehicle.photo" class="vehicle-card__icon">🚗</span>
+      <span v-else />
       <span class="vehicle-card__plate">{{ vehicle.plate }}</span>
     </div>
 
@@ -61,6 +69,15 @@ const stkClass = computed(() => {
 .vehicle-card:hover {
   transform: translateY(-3px);
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.1);
+}
+
+.vehicle-card__photo {
+  display: block;
+  width: calc(100% + 2.5rem);
+  height: 160px;
+  margin: -1.25rem -1.25rem 1rem;
+  object-fit: cover;
+  border-radius: var(--radius) var(--radius) 0 0;
 }
 
 .vehicle-card__top {
