@@ -5,7 +5,7 @@ import { seedVehicles, seedRecords } from '../utils/seed'
 
 const STORAGE_KEY = 'garagelog-data'
 
-// Načítanie uložených dát
+// Načítanie uložených dát z localStorage 
 function loadFromStorage() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY)
@@ -16,13 +16,18 @@ function loadFromStorage() {
   return null
 }
 
+
 export const useGarageStore = defineStore('garage', () => {
   const saved = loadFromStorage()
 
+  //kópia, aby sme nemenili pôvodné ukážkové dáta
   const vehicles = ref(saved?.vehicles ?? structuredClone(seedVehicles))
   const records = ref(saved?.records ?? structuredClone(seedRecords))
 
+  // true, ak sa dáta nepodarilo uložiť (napr. plný localStorage kvôli fotkám)
+  const storageError = ref(false)
 
+ 
   const vehicleCount = computed(() => vehicles.value.length)
   const recordCount = computed(() => records.value.length)
 
@@ -30,7 +35,7 @@ export const useGarageStore = defineStore('garage', () => {
     records.value.reduce((sum, record) => sum + Number(record.cost || 0), 0)
   )
 
-
+  // Záznamy zoradené od najnovšieho
   const sortedRecords = computed(() =>
     [...records.value].sort((a, b) => new Date(b.date) - new Date(a.date))
   )
@@ -57,6 +62,7 @@ export const useGarageStore = defineStore('garage', () => {
       .reduce((sum, record) => sum + Number(record.cost || 0), 0)
   }
 
+  // ===== ACTIONS =====
   function addVehicle(data) {
     const vehicle = { ...data, id: createId() }
     vehicles.value.push(vehicle)
@@ -96,14 +102,20 @@ export const useGarageStore = defineStore('garage', () => {
     records.value = structuredClone(seedRecords)
   }
 
-  // Pri každej zmene stavu uložíme dáta 
+  // Pri každej zmene stavu uložíme dáta do localStorage
   watch(
     [vehicles, records],
     () => {
-      localStorage.setItem(
-        STORAGE_KEY,
-        JSON.stringify({ vehicles: vehicles.value, records: records.value })
-      )
+      try {
+        localStorage.setItem(
+          STORAGE_KEY,
+          JSON.stringify({ vehicles: vehicles.value, records: records.value })
+        )
+        storageError.value = false
+      } catch {
+        // QuotaExceededError – úložisko je plné
+        storageError.value = true
+      }
     },
     { deep: true }
   )
@@ -111,6 +123,7 @@ export const useGarageStore = defineStore('garage', () => {
   return {
     vehicles,
     records,
+    storageError,
     vehicleCount,
     recordCount,
     totalCost,

@@ -10,7 +10,7 @@ import RecordForm from '../components/RecordForm.vue'
 import BaseModal from '../components/BaseModal.vue'
 import EmptyState from '../components/EmptyState.vue'
 
-// id prichádza z routera ako prop (props: true v router/index.js)
+
 const props = defineProps({
   id: {
     type: String,
@@ -53,6 +53,13 @@ function onDeleteVehicle() {
       <RouterLink :to="`/vozidla/${vehicle.id}/upravit`" class="btn btn-secondary">✏️ Upraviť</RouterLink>
       <button class="btn btn-danger" type="button" @click="showDeleteModal = true">Zmazať</button>
     </PageHeader>
+
+    <img
+      v-if="vehicle.photo"
+      :src="vehicle.photo"
+      :alt="`${vehicle.brand} ${vehicle.model}`"
+      class="vehicle-photo"
+    />
 
     <div class="grid grid-4">
       <StatCard label="Tachometer" :value="formatKm(vehicle.mileage)" icon="🛣️" />
@@ -105,6 +112,16 @@ function onDeleteVehicle() {
 </template>
 
 <style scoped>
+.vehicle-photo {
+  display: block;
+  width: 100%;
+  max-height: 340px;
+  object-fit: cover;
+  border-radius: var(--radius);
+  margin-bottom: 1.5rem;
+  box-shadow: var(--shadow);
+}
+
 .vin {
   margin-top: 1rem;
   font-family: monospace;
